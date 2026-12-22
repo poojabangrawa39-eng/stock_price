@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Stock Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📈 Smart Stock Market Predictor</h1>
+    <p>Select stock and click Predict</p>
+
+    <form action="/predict" method="post">
+
+        <label>Select Stock Symbol</label>
+        <select name="symbol" required>
+            <option value="">--Choose Stock--</option>
+
+            <option value="AAPL" {% if stock == "AAPL" %}selected{% endif %}>Apple (AAPL)</option>
+            <option value="TSLA" {% if stock == "TSLA" %}selected{% endif %}>Tesla (TSLA)</option>
+            <option value="GOOG" {% if stock == "GOOG" %}selected{% endif %}>Google (GOOG)</option>
+            <option value="MSFT" {% if stock == "MSFT" %}selected{% endif %}>Microsoft (MSFT)</option>
+            <option value="RELIANCE.NS" {% if stock == "RELIANCE.NS" %}selected{% endif %}>Reliance</option>
+            <option value="TCS.NS" {% if stock == "TCS.NS" %}selected{% endif %}>TCS</option>
+        </select>
+
+        <label>Prediction Type</label>
+        <select name="ptype">
+            <option>Tomorrow Trend</option>
+            <option>Buy/Sell Signal</option>
+        </select>
+
+        <label>Indicators Used</label>
+        <div class="checks">
+            <label><input type="checkbox" checked disabled> SMA</label>
+            <label><input type="checkbox" checked disabled> EMA</label>
+            <label><input type="checkbox" checked disabled> RSI</label>
+            <label><input type="checkbox" checked disabled> MACD</label>
+        </div>
+
+        <button type="submit">Predict</button>
+    </form>
+
+    {% if result %}
+    <div class="result">
+
+        <h2>{{ stock }}</h2>
+
+        <div class="stock-details">
+            <p><b>Current Price:</b> {{ current_price }}</p>
+            <p><b>Open:</b> {{ open_price }}</p>
+            <p><b>High:</b> {{ high_price }}</p>
+            <p><b>Low:</b> {{ low_price }}</p>
+            <p><b>Volume:</b> {{ volume }}</p>
+
+            <hr>
+
+            <p><b>SMA:</b> {{ sma }}</p>
+            <p><b>EMA:</b> {{ ema }}</p>
+            <p><b>RSI:</b> {{ rsi }}</p>
+            <p><b>MACD:</b> {{ macd }}</p>
+        </div>
+
+        <h2>Prediction: {{ result }}</h2>
+        <h3>Confidence: {{ confidence }}%</h3>
+
+    </div>
+
+    <div class="chart-box">
+        <h2>Price + SMA + EMA Graph</h2>
+        <canvas id="priceChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+        <h2>RSI Graph</h2>
+        <canvas id="rsiChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+        <h2>MACD Graph</h2>
+        <canvas id="macdChart"></canvas>
+    </div>
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if result %}
+<script>
+const dates = {{ dates | tojson }};
+const closeValues = {{ close_values | tojson }};
+const smaValues = {{ sma_values | tojson }};
+const emaValues = {{ ema_values | tojson }};
+const rsiValues = {{ rsi_values | tojson }};
+const macdValues = {{ macd_values | tojson }};
+
+new Chart(document.getElementById("priceChart"), {
+    type: "line",
+    data: {
+        labels: dates,
+        datasets: [
+            {
+                label: "Close Price",
+                data: closeValues,
+                borderWidth: 2,
+                tension: 0.3
+            },
+            {
+                label: "SMA 10",
+                data: smaValues,
+                borderWidth: 2,
+                tension: 0.3
+            },
+            {
+                label: "EMA 10",
+                data: emaValues,
+                borderWidth: 2,
+                tension: 0.3
+            }
+        ]
+    }
+});
+
+new Chart(document.getElementById("rsiChart"), {
+    type: "line",
+    data: {
+        labels: dates,
+        datasets: [
+            {
+                label: "RSI",
+                data: rsiValues,
+                borderWidth: 2,
+                tension: 0.3
+            }
+        ]
+    }
+});
+
+new Chart(document.getElementById("macdChart"), {
+    type: "line",
+    data: {
+        labels: dates,
+        datasets: [
+            {
+                label: "MACD",
+                data: macdValues,
+                borderWidth: 2,
+                tension: 0.3
+            }
+        ]
+    }
+});
+</script>
+{% endif %}
+
+</body>
+</html>
